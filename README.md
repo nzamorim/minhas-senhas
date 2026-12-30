@@ -19,29 +19,6 @@ Organizador de senhas simples, criptografado e offline. Feito para uso pessoal.
 
 > ⚠️ Se esquecer a senha mestra, não há como recuperar.
 
-## Instalar como app (PWA)
 
-- **Android / Computador (Chrome/Edge):** clique em "Instalar app" ou no ícone de instalação da barra de endereço
-- **iPhone (Safari):** Compartilhar → Adicionar à Tela de Início
-
-## Onde os dados ficam
-
-As senhas ficam salvas **apenas no seu navegador**, criptografadas. Não há servidor nem sincronização automática.
-
-Para usar em outro aparelho, use **Baixar backup** em um e **Restaurar backup** no outro.
-
-## Publicação
-
-Hospede os arquivos em qualquer serviço estático com HTTPS (GitHub Pages, Cloudflare Pages, Netlify, Vercel).
-
-Arquivos necessários:
-
-- `cofre-de-senhas.html` (ou `index.html`)
-- `manifest.json`
-- `sw.js`
-- `icone-192.png`
-- `icone-512.png`
-
----
 
 Feito por **NazaAmorim** · [@nazaeventos](https://instagram.com/nazaeventos)
