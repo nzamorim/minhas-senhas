@@ -1,7 +1,7 @@
 {
   "name": "Minhas Senhas",
   "short_name": "Minhas Senhas",
-  "description": "Cofre de senhas criptografado, feito por NazaAmorim.",
+  "description": "Organizador de senhas criptografado, feito por NazaAmorim.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
