@@ -13,14 +13,13 @@
 <link rel="apple-touch-icon" href="icone-192.png">
 <title>Minhas Senhas</title>
 <style>
-:root{--bg:#eef2f7;--card:#fff;--ink:#14233b;--mute:#5a6b85;--line:#d5deeb;--ac:#0a5bc4;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0c1524;--card:#15213a;--ink:#e8eefa;--mute:#9dafcd;--line:#2a3a5c;--ac:#4d9bff;color-scheme:dark}}
+:root{--bg:#eef2f7;--card:#fff;--ink:#14233b;--mute:#5a6b85;--line:#d5deeb;--ac:#0a5bc4;--star:#f5a623;--hl:#ffe58a;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--bg:#0c1524;--card:#15213a;--ink:#e8eefa;--mute:#9dafcd;--line:#2a3a5c;--ac:#4d9bff;--star:#ffc857;--hl:#5a4a12;color-scheme:dark}}
 *{box-sizing:border-box}
 body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 main{max-width:640px;margin:auto;padding:16px}
 header{display:flex;justify-content:center;margin-bottom:4px}
 header a{color:var(--ac);text-decoration:none;font-size:.9rem;font-weight:600}
-header a:hover{text-decoration:underline}
 h1{font-size:1.4rem;text-align:center;margin-top:8px}
 h2{font-size:1.05rem;margin:24px 0 4px;padding-bottom:6px;border-bottom:3px solid var(--ac)}
 input,button,select,.file{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -28,6 +27,7 @@ input,select{width:100%;margin:4px 0 10px}
 button,.file{cursor:pointer;display:inline-block;margin:0 4px 8px 0}
 .p{background:var(--ac);color:#fff;border-color:var(--ac)}
 .item{background:var(--card);border-bottom:1px solid var(--line);padding:10px}
+.item.imp3{border-left:4px solid var(--star)}
 .item b{display:block}.item small{color:var(--mute);display:block;word-break:break-all;margin-bottom:6px}
 .item button{padding:6px 10px;font-size:.85rem}
 #msg{color:var(--ac);min-height:1.4em;white-space:pre-wrap}
@@ -35,6 +35,17 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 [hidden]{display:none!important}
 .bio{background:var(--card);border:2px dashed var(--ac);border-radius:12px;padding:12px;margin:12px 0}
 .bio p{margin:0 0 8px;font-size:.9rem;color:var(--mute)}
+.star{cursor:pointer;font-size:1.1rem;user-select:none;margin-right:4px}
+.star.on{color:var(--star)}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.bar input{flex:1;min-width:140px;margin:0}
+.bar select{width:auto;margin:0}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}
+.tab{white-space:nowrap;border-radius:999px;padding:6px 12px;font-size:.85rem;background:var(--card);border:1px solid var(--line);cursor:pointer}
+.tab.on{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+.toggle{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;color:var(--mute);cursor:pointer;margin:0 0 8px}
+.toggle input{width:auto;margin:0}
+.hl{background:var(--hl);border-radius:3px;padding:0 1px}
 </style>
 </head>
 <body>
@@ -48,17 +59,20 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 <label>Senha mestra<input id="m1" type="password" autocomplete="off"></label>
 <label id="l2">Repita a senha mestra<input id="m2" type="password" autocomplete="off"></label>
 <button class="p" id="open">Abrir</button>
-<button id="bioUnlock" hidden>👆 Desbloquear com biometria</button>
+<button id="bioUnlock" hidden>👆 Abrir com biometria</button>
 <label class="file">Restaurar backup<input type="file" id="rest" accept=".json" hidden></label>
 <button id="install" hidden>Instalar app</button>
 </section>
 
 <section id="vault" hidden>
 <label class="file p">Importar arquivo .txt<input type="file" id="txt" accept=".txt,text/plain" hidden></label>
-<button id="new">Adicionar</button><button id="bk">Baixar backup</button><button id="out">Bloquear</button>
+<button id="new">Adicionar</button>
+<button id="bk">Baixar backup</button>
+<button id="expTxt">Exportar .txt</button>
+<button id="out">Bloquear</button>
 
 <div class="bio" id="bioBox" hidden>
-  <p><b>Desbloqueio por biometria</b> — use digital, Face ID ou PIN do aparelho para abrir o cofre mais rápido. A senha mestra continua valendo como reserva.</p>
+  <p><b>Biometria</b> — abra o cofre com digital ou Face ID, sem digitar a senha mestra. A senha mestra continua valendo como reserva.</p>
   <button id="bioOn" class="p">Ativar biometria</button>
   <button id="bioOff" hidden>Desativar biometria</button>
 </div>
@@ -67,11 +81,28 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 <label>O que é<input id="fn"></label>
 <label>Usuário ou e-mail<input id="fu"></label>
 <label>Senha<input id="fs" type="password" autocomplete="off"></label>
-<label>Setor<input id="fg" list="gs" placeholder="Deixe vazio para o app escolher"></label>
+<label>Categoria<input id="fg" list="gs" placeholder="Ex.: Governo, Bancos, Trabalho"></label>
 <datalist id="gs"></datalist>
+<label>Importância
+  <select id="fi">
+    <option value="1">⭐ Normal</option>
+    <option value="2">⭐⭐ Importante</option>
+    <option value="3">⭐⭐⭐ Muito importante</option>
+  </select>
+</label>
 <button class="p" id="save">Salvar</button><button id="cancel">Cancelar</button>
 </div>
-<input id="q" type="search" placeholder="Buscar">
+
+<div class="bar">
+  <input id="q" type="search" placeholder="Buscar por nome, usuário ou categoria">
+  <select id="ordem">
+    <option value="cat">Por categoria</option>
+    <option value="imp">Por importância</option>
+    <option value="alf">Ordem alfabética</option>
+  </select>
+</div>
+<label class="toggle"><input type="checkbox" id="soImp"> Só importantes (⭐⭐ e ⭐⭐⭐)</label>
+<div class="tabs" id="tabs"></div>
 <div id="list"></div>
 </section>
 </main>
@@ -80,34 +111,35 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 
 <script>
 const $=i=>document.getElementById(i),KEY='cofre',BIOKEY='cofre_bio';
-const SETORES=[['Bancos e pagamentos',/banco|nubank|ita[uú]|bradesco|santander|caixa\b|inter\b|pix|paypal|mercado ?pago|picpay|cart[aã]o/i],
-['E-mails',/e-?mail|gmail|outlook|hotmail|yahoo|icloud/i],
-['Redes sociais',/instagram|facebook|tiktok|youtube|twitter|linkedin|whats|telegram/i],
-['Redes e equipamentos',/wi-?fi|roteador|router|modem|c[aâ]mera|dvr|processadora|novastar|notebook|computador|servidor/i],
-['Trabalho e eventos',/evento|naza|resolume|companion|deepgram|github|netlify|canva|adobe|drive/i],
-['Lojas e assinaturas',/netflix|spotify|amazon|prime|disney|shopee|mercado ?livre|ifood|uber/i]];
-let itens=[],chave,sal,editando=null,relogio,oculto=0;
+const CATS=['Governo','Bancos','E-mails','Redes sociais','Trabalho','Lojas','Redes e equipamentos','Outros'];
+let itens=[],chave,sal,editando=null,cofre='';
+let abaAtual='Todas';
 const aviso=t=>$('msg').textContent=t;
 const ler=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
 const b64=a=>{let s='';new Uint8Array(a).forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
 const bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+
+const norm=s=>(s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+
 async function derivar(senha,s){
  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
  return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:600000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-let cofre='';
+
 async function gravar(){
  const iv=crypto.getRandomValues(new Uint8Array(12));
  const d=await crypto.subtle.encrypt({name:'AES-GCM',iv},chave,new TextEncoder().encode(JSON.stringify(itens)));
  cofre=JSON.stringify({v:1,sal:b64(sal),iv:b64(iv),d:b64(d)});
- try{localStorage.setItem(KEY,cofre)}catch(e){aviso('Este navegador não deixou salvar. Baixe o backup antes de fechar.')}}
+ try{localStorage.setItem(KEY,cofre)}catch(e){aviso('Não consegui salvar. Baixe o backup antes de fechar.')}}
+
 function tela(){
- const tem=!!ler();
+ const tem=!!ler(),bio=lerBio();
  $('l2').hidden=tem;$('open').textContent=tem?'Abrir':'Criar cofre';
- $('intro').textContent=tem?'Digite a sua senha mestra.':'Crie uma senha mestra com pelo menos 10 caracteres. Se você esquecer, não há como recuperar.';
- // biometria: só faz sentido quando já existe cofre e há credencial salva
- const bio = lerBio();
- $('bioUnlock').hidden = !(tem && bio);
+ $('intro').textContent=tem
+  ?'Digite a senha mestra ou use a biometria.'
+  :'Crie uma senha mestra com pelo menos 10 caracteres. Anote em lugar seguro — se perder, não há recuperação.';
+ $('bioUnlock').hidden=!(tem&&bio);
 }
+
 $('open').onclick=async()=>{
  const s=$('m1').value,c=ler();
  try{
@@ -117,14 +149,23 @@ $('open').onclick=async()=>{
    sal=crypto.getRandomValues(new Uint8Array(16));chave=await derivar(s,sal);itens=[];await gravar()}
  }catch(e){return aviso('Senha mestra incorreta ou cofre danificado.')}
  abrirCofre()};
+
 function abrirCofre(){
- $('m1').value=$('m2').value='';$('lock').hidden=true;$('vault').hidden=false;aviso('');mostrar();tocar();atualizarBioBox()}
-const sair=()=>location.reload();
-function tocar(){clearTimeout(relogio);if(!$('vault').hidden)relogio=setTimeout(sair,180000)}
-['click','input','keydown','touchstart'].forEach(e=>addEventListener(e,tocar));
-document.addEventListener('visibilitychange',()=>{if(document.hidden)oculto=Date.now();else if(!$('vault').hidden&&Date.now()-oculto>60000)sair()});
-$('out').onclick=sair;
+ $('m1').value=$('m2').value='';$('lock').hidden=true;$('vault').hidden=false;aviso('');
+ abaAtual='Todas';mostrar();atualizarBioBox()}
+
+$('out').onclick=()=>location.reload();
+
+/* ==================== CATEGORIAS AUTOMÁTICAS ==================== */
+const SETORES=[['Bancos',/banco|nubank|ita[uú]|bradesco|santander|caixa\b|inter\b|pix|paypal|mercado ?pago|picpay|cart[aã]o/i],
+['E-mails',/e-?mail|gmail|outlook|hotmail|yahoo|icloud/i],
+['Redes sociais',/instagram|facebook|tiktok|youtube|twitter|linkedin|whats|telegram/i],
+['Governo',/gov\.br|gov\b|cpf|receita|inss|detran|serasa/i],
+['Redes e equipamentos',/wi-?fi|roteador|router|modem|c[aâ]mera|dvr|processadora|novastar|notebook|computador|servidor/i],
+['Trabalho',/evento|naza|resolume|companion|deepgram|github|netlify|canva|adobe|drive/i],
+['Lojas',/netflix|spotify|amazon|prime|disney|shopee|mercado ?livre|ifood|uber/i]];
 const setorDe=t=>(SETORES.find(x=>x[1].test(t))||['Outros'])[0];
+
 function interpretar(texto){
  const achados=[],falhas=[];let setor='',bloco=null;
  const fim=()=>{if(bloco){bloco.s?achados.push(bloco):falhas.push(bloco.n)}bloco=null};
@@ -135,150 +176,214 @@ function interpretar(texto){
   if(m){if(!bloco)return falhas.push('linha '+(i+1));bloco[/senha|pass/i.test(m[1])?'s':'u']=m[2];return}
   const sep=[/\t/,/\s*;\s*/,/\s*\|\s*/,/\s+[-–—]\s+/].find(r=>r.test(l));
   if(sep){fim();const p=l.split(sep),usa=l.match(new RegExp(sep.source,'g'));
-   if(p.length===2)achados.push({n:p[0],u:'',s:p[1],g:setor});
-   else{let resto=p[2];for(let k=3;k<p.length;k++)resto+=usa[k-1]+p[k];achados.push({n:p[0],u:p[1],s:resto,g:setor})}}
-  else{fim();bloco={n:l.replace(/:$/,''),u:'',s:'',g:setor}}
+   if(p.length===2)achados.push({n:p[0],u:'',s:p[1],g:setor||setorDe(p[0]),i:1});
+   else{let resto=p[2];for(let k=3;k<p.length;k++)resto+=usa[k-1]+p[k];achados.push({n:p[0],u:p[1],s:resto,g:setor||setorDe(p[0]),i:1})}}
+  else{fim();bloco={n:l.replace(/:$/,''),u:'',s:'',g:setor,i:1}}
  });fim();
- achados.forEach(x=>x.g=x.g||setorDe(x.n));
+ achados.forEach(x=>{if(!x.g)x.g=setorDe(x.n);if(!x.i)x.i=1});
  return{achados,falhas}}
+
 $('txt').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  const {achados,falhas}=interpretar(await f.text());e.target.value='';
  let n=0;for(const a of achados)if(!itens.some(x=>x.n===a.n&&x.u===a.u&&x.s===a.s)){itens.push(a);n++}
  await gravar();mostrar();
- aviso(`${n} senhas importadas.`+(falhas.length?`\nNão entendi (confira no arquivo): ${falhas.join(', ')}.`:'\nConfira a lista e depois apague o .txt, inclusive da lixeira.'))};
+ aviso(`${n} senhas importadas.`+(falhas.length?`\nNão entendi: ${falhas.join(', ')}.`:'\nApague o .txt depois.'))};
+
 function botao(t,f){const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);return b}
+
+function marcar(texto,qNorm){
+ const t=texto||'';
+ if(!qNorm)return document.createTextNode(t);
+ const tn=norm(t);const out=document.createElement('span');
+ let i=0;
+ while(i<t.length){
+  const pos=tn.indexOf(qNorm,i);
+  if(pos<0){out.append(t.slice(i));break}
+  if(pos>i)out.append(t.slice(i,pos));
+  const m=document.createElement('span');m.className='hl';m.textContent=t.slice(pos,pos+qNorm.length);
+  out.append(m);i=pos+qNorm.length;
+ }
+ return out;
+}
+
 function mostrar(){
- const q=$('q').value.toLowerCase(),L=$('list');L.textContent='';
- const vis=itens.filter(x=>(x.n+' '+x.u+' '+x.g).toLowerCase().includes(q)).sort((a,b)=>a.g.localeCompare(b.g,'pt')||a.n.localeCompare(b.n,'pt'));
+ const q=$('q').value, qNorm=norm(q.trim());
+ const ord=$('ordem').value, soImp=$('soImp').checked, L=$('list');
+ L.textContent='';
+
+ const todasCats=[...new Set([...CATS,...itens.map(x=>x.g).filter(Boolean)])];
+ const catsComItens=[...new Set(itens.map(x=>x.g||'Outros'))]
+   .sort((a,b)=>a.localeCompare(b,'pt'));
+ if(abaAtual!=='Todas'&&!todasCats.includes(abaAtual))abaAtual='Todas';
+ const tabs=$('tabs');tabs.textContent='';
+ ['Todas',...catsComItens].forEach(c=>{
+  const b=document.createElement('button');
+  b.className='tab'+(c===abaAtual?' on':'');
+  b.textContent=c;
+  b.onclick=()=>{abaAtual=c;mostrar()};
+  tabs.append(b);
+ });
+
+ let vis=itens.filter(x=>{
+  if(abaAtual!=='Todas'&&(x.g||'Outros')!==abaAtual)return false;
+  if(soImp&&(x.i||1)<2)return false;
+  if(qNorm){
+   const blob=norm(x.n+' '+x.u+' '+x.g);
+   if(!blob.includes(qNorm))return false;
+  }
+  return true;
+ });
+
+ if(ord==='alf')vis.sort((a,b)=>a.n.localeCompare(b.n,'pt'));
+ else if(ord==='imp')vis.sort((a,b)=>(b.i||1)-(a.i||1)||a.n.localeCompare(b.n,'pt'));
+ else vis.sort((a,b)=>(a.g||'').localeCompare(b.g||'','pt')||a.n.localeCompare(b.n,'pt'));
+
+ if(qNorm&&ord==='cat'){
+  vis.sort((a,b)=>{
+   const an=norm(a.n),bn=norm(b.n);
+   const a0=an.startsWith(qNorm)?0:1,b0=bn.startsWith(qNorm)?0:1;
+   return a0-b0||an.localeCompare(bn,'pt');
+  });
+ }
+
  let g;for(const x of vis){
-  if(x.g!==g){g=x.g;const h=document.createElement('h2');h.textContent=g;L.append(h)}
-  const d=document.createElement('div');d.className='item';
-  const n=document.createElement('b'),u=document.createElement('small'),s=document.createElement('small');
-  n.textContent=x.n;u.textContent=x.u;s.textContent='••••••••';
-  d.append(n,u,s,
+  const mostrarTitulo=(ord==='cat'&&abaAtual==='Todas');
+  if(mostrarTitulo&&x.g!==g){g=x.g;const h=document.createElement('h2');h.textContent=g;L.append(h)}
+  const d=document.createElement('div');d.className='item'+(x.i===3?' imp3':'');
+  const top=document.createElement('div');
+  const est=document.createElement('span');est.className='star'+(x.i>1?' on':'');est.textContent=x.i===3?'⭐⭐⭐':x.i===2?'⭐⭐':'⭐';
+  est.title='Clique para mudar a importância';
+  est.onclick=async()=>{x.i=(x.i||1)%3+1;await gravar();mostrar()};
+  const n=document.createElement('b');n.append(marcar(x.n,qNorm));top.append(est,n);
+  const u=document.createElement('small');u.append(marcar(x.u,qNorm));
+  const s=document.createElement('small');s.textContent='••••••••';
+  d.append(top,u,s,
    botao('Mostrar',b=>{const v=b.textContent==='Mostrar';s.textContent=v?x.s:'••••••••';b.textContent=v?'Ocultar':'Mostrar'}),
-   botao('Copiar',async()=>{try{await navigator.clipboard.writeText(x.s);aviso('Senha copiada.');setTimeout(()=>navigator.clipboard.writeText('').catch(()=>{}),30000)}catch(e){aviso('Não consegui copiar. Toque em Mostrar.')}}),
+   botao('Copiar',async()=>{try{await navigator.clipboard.writeText(x.s);aviso('Senha copiada.');setTimeout(()=>navigator.clipboard.writeText('').catch(()=>{}),30000)}catch(e){aviso('Não consegui copiar.')}}),
    botao('Editar',()=>abrir(x)),
    botao('Apagar',async b=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar';return}itens.splice(itens.indexOf(x),1);await gravar();mostrar()}));
   L.append(d)}
- if(!vis.length)L.textContent=itens.length?'Nada encontrado.':'Importe o seu arquivo .txt para começar.';
- $('gs').replaceChildren(...[...new Set([...SETORES.map(x=>x[0]),'Outros',...itens.map(x=>x.g)])].map(v=>new Option(v,v)))}
-function abrir(x){editando=x;$('fn').value=x?.n||'';$('fu').value=x?.u||'';$('fs').value=x?.s||'';$('fg').value=x?.g||'';$('form').hidden=false;$('form').scrollIntoView()}
-const fechar=()=>{$('fn').value=$('fu').value=$('fs').value=$('fg').value='';$('form').hidden=true;editando=null};
-$('new').onclick=()=>abrir();$('cancel').onclick=fechar;$('q').oninput=mostrar;
+
+ if(!vis.length){
+  L.textContent=itens.length
+   ?(qNorm?'Nada encontrado para "'+q+'".':'Nada nesta categoria.')
+   :'Importe o seu arquivo .txt ou clique em Adicionar.';
+ }
+ $('gs').replaceChildren(...[...new Set([...CATS,...itens.map(x=>x.g).filter(Boolean)])].map(v=>new Option(v,v)))}
+
+function abrir(x){editando=x;$('fn').value=x?.n||'';$('fu').value=x?.u||'';$('fs').value=x?.s||'';$('fg').value=x?.g||'';$('fi').value=x?.i||1;$('form').hidden=false;$('form').scrollIntoView()}
+const fechar=()=>{$('fn').value=$('fu').value=$('fs').value=$('fg').value='';$('fi').value=1;$('form').hidden=true;editando=null};
+$('new').onclick=()=>abrir();$('cancel').onclick=fechar;
+$('q').oninput=mostrar;$('ordem').onchange=mostrar;$('soImp').onchange=mostrar;
+
 $('save').onclick=async()=>{
  const n=$('fn').value.trim();if(!n)return aviso('Escreva o que é essa senha.');
- const x={n,u:$('fu').value.trim(),s:$('fs').value,g:$('fg').value.trim()||setorDe(n)};
+ const x={n,u:$('fu').value.trim(),s:$('fs').value,g:$('fg').value.trim()||setorDe(n),i:parseInt($('fi').value)||1};
  editando?Object.assign(editando,x):itens.push(x);await gravar();fechar();mostrar();aviso('Salvo.')};
-$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cofre],{type:'application/json'}));a.download='backup-minhas-senhas.json';a.click();aviso('Backup criptografado baixado. Ele abre com a mesma senha mestra.')};
+
+$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cofre],{type:'application/json'}));a.download='backup-minhas-senhas.json';a.click();aviso('Backup baixado. Abre com a mesma senha mestra.')};
+
+/* ==================== EXPORTAR .TXT ORGANIZADO ==================== */
+$('expTxt').onclick=()=>{
+ const grupos={};
+ itens.forEach(x=>{const g=x.g||'Outros';(grupos[g]=grupos[g]||[]).push(x)});
+ const cats=Object.keys(grupos).sort((a,b)=>a.localeCompare(b,'pt'));
+ let txt='';
+ cats.forEach(c=>{
+  txt+=`[${c}]\n`;
+  grupos[c].sort((a,b)=>a.n.localeCompare(b.n,'pt')).forEach(x=>{
+   txt+=`${x.n}\n`;
+   if(x.u)txt+=`usuário: ${x.u}\n`;
+   txt+=`senha: ${x.s}\n\n`;
+  });
+ });
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
+ a.download='minhas-senhas-organizado.txt';
+ a.click();
+ aviso('TXT organizado baixado. ATENÇÃO: é texto puro, sem criptografia. Guarde com cuidado.');
+};
+
 $('rest').onchange=async e=>{
  try{const t=await e.target.files[0].text(),c=JSON.parse(t);if(!c.sal||!c.iv||!c.d)throw 0;
-  if(ler()){aviso('Já existe um cofre neste aparelho. O backup só é restaurado em um aparelho ou navegador vazio.');return}
+  if(ler()){aviso('Já existe um cofre aqui. Restaure só em aparelho vazio.');return}
   localStorage.setItem(KEY,t);tela();aviso('Backup restaurado. Digite a senha mestra dele.')}
- catch(err){aviso('Esse arquivo não é um backup válido.')}
+ catch(err){aviso('Arquivo inválido.')}
  e.target.value=''};
 
-/* ==================== BIOMETRIA (WebAuthn) ==================== */
-const b64url = buf => btoa(String.fromCharCode(...new Uint8Array(buf)))
-  .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const deB64url = s => Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')), c=>c.charCodeAt(0));
-
+/* ==================== BIOMETRIA ==================== */
+const b64url=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const deB64url=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
 function lerBio(){try{return JSON.parse(localStorage.getItem(BIOKEY))}catch(e){return null}}
 function salvarBio(o){localStorage.setItem(BIOKEY,JSON.stringify(o))}
 function apagarBio(){localStorage.removeItem(BIOKEY)}
 
 async function bioDisponivel(){
- if(!window.PublicKeyCredential) return false;
- try{ return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable() }
- catch(e){ return false }
-}
+ if(!window.PublicKeyCredential)return false;
+ try{return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}
+ catch(e){return false}}
 
 async function atualizarBioBox(){
- const box=$('bioBox');
- const disp = await bioDisponivel();
- if(!disp){ box.hidden=true; return }
- box.hidden=false;
- const bio = lerBio();
- $('bioOn').hidden = !!bio;
- $('bioOff').hidden = !bio;
- if(bio) $('bioOn').textContent = 'Biometria ativada';
+ const box=$('bioBox');const disp=await bioDisponivel();
+ if(!disp){box.hidden=true;return}
+ box.hidden=false;const bio=lerBio();
+ $('bioOn').hidden=!!bio;$('bioOff').hidden=!bio;
+ if(bio)$('bioOn').textContent='Biometria ativada';
 }
 
-$('bioOn').onclick = async () => {
- if(!(await bioDisponivel())) return aviso('Este aparelho/navegador não suporta biometria.');
- const c = ler();
- if(!c) return aviso('Crie o cofre primeiro.');
+$('bioOn').onclick=async()=>{
+ if(!(await bioDisponivel()))return aviso('Este aparelho não suporta biometria.');
+ const c=ler();if(!c)return aviso('Crie o cofre primeiro.');
+ const s=prompt('Digite a senha mestra para ativar a biometria:');
+ if(s===null)return;
  try{
-  const challenge = crypto.getRandomValues(new Uint8Array(32));
-  const userId = crypto.getRandomValues(new Uint8Array(16));
-  const cred = await navigator.credentials.create({
-    publicKey: {
-      challenge,
-      rp: { name: 'Minhas Senhas' },
-      user: { id: userId, name: 'cofre-local', displayName: 'Minhas Senhas' },
-      pubKeyCredParams: [{ type:'public-key', alg:-7 },{ type:'public-key', alg:-257 }],
-      authenticatorSelection: { authenticatorAttachment:'platform', userVerification:'required', residentKey:'preferred' },
-      timeout: 60000,
-      attestation: 'none'
-    }
-  });
-  if(!cred) throw new Error('sem credencial');
-  salvarBio({ id: b64url(cred.rawId) });
-  aviso('Biometria ativada. Nas próximas aberturas você pode usar digital/Face ID.');
-  atualizarBioBox(); tela();
- }catch(e){
-  aviso('Não foi possível ativar a biometria: ' + (e.message||'cancelado'));
- }
-};
+  const salTmp=bin(c.sal);const chaveTmp=await derivar(s,salTmp);
+  await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(c.iv)},chaveTmp,bin(c.d));
+  const challenge=crypto.getRandomValues(new Uint8Array(32));
+  const userId=crypto.getRandomValues(new Uint8Array(16));
+  const cred=await navigator.credentials.create({publicKey:{
+   challenge,rp:{name:'Minhas Senhas'},
+   user:{id:userId,name:'cofre-local',displayName:'Minhas Senhas'},
+   pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+   authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
+   timeout:60000,attestation:'none'}});
+  if(!cred)throw new Error('sem credencial');
+  const wrapKey=crypto.getRandomValues(new Uint8Array(32));
+  const ivWrap=crypto.getRandomValues(new Uint8Array(12));
+  const kw=await crypto.subtle.importKey('raw',wrapKey,'AES-GCM',false,['encrypt','decrypt']);
+  const senhaEmbrulhada=await crypto.subtle.encrypt({name:'AES-GCM',iv:ivWrap},kw,new TextEncoder().encode(s));
+  salvarBio({id:b64url(cred.rawId),wk:b64(wrapKey),iv:b64(ivWrap),se:b64(senhaEmbrulhada)});
+  aviso('Biometria ativada. Agora você entra com o dedo ou rosto.');
+  atualizarBioBox();tela();
+ }catch(e){aviso('Não deu para ativar: '+(e.message||'cancelado'))}};
 
-$('bioOff').onclick = async () => {
- apagarBio();
- aviso('Biometria desativada. Use a senha mestra nas próximas aberturas.');
- atualizarBioBox(); tela();
-};
+$('bioOff').onclick=async()=>{apagarBio();aviso('Biometria desativada.');atualizarBioBox();tela()};
 
-$('bioUnlock').onclick = async () => {
- const bio = lerBio(); const c = ler();
- if(!bio || !c){ aviso('Biometria não está ativada neste aparelho.'); return }
+$('bioUnlock').onclick=async()=>{
+ const bio=lerBio(),c=ler();
+ if(!bio||!c)return aviso('Biometria não ativada.');
  try{
-  const challenge = crypto.getRandomValues(new Uint8Array(32));
-  const cred = await navigator.credentials.get({
-    publicKey: {
-      challenge,
-      allowCredentials: [{ type:'public-key', id: deB64url(bio.id) }],
-      userVerification: 'required',
-      timeout: 60000
-    }
-  });
-  if(!cred) throw new Error('sem credencial');
-  // Verificação biométrica OK. Agora precisamos da senha mestra para derivar a chave.
-  // A biometria NÃO substitui a chave criptográfica — só libera o acesso à tela.
-  // Pedimos a senha mestra uma vez e guardamos em memória de sessão.
-  const s = prompt('Biometria confirmada. Digite a senha mestra para destravar o cofre:');
-  if(s === null){ aviso('Cancelado.'); return }
-  try{
-   sal = bin(c.sal);
-   chave = await derivar(s, sal);
-   itens = JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(c.iv)}, chave, bin(c.d))));
-   cofre = JSON.stringify(c);
-   abrirCofre();
-  }catch(e){ aviso('Senha mestra incorreta.') }
- }catch(e){
-  aviso('Biometria não confirmada. Use a senha mestra.');
- }
-};
+  const challenge=crypto.getRandomValues(new Uint8Array(32));
+  const cred=await navigator.credentials.get({publicKey:{
+   challenge,allowCredentials:[{type:'public-key',id:deB64url(bio.id)}],
+   userVerification:'required',timeout:60000}});
+  if(!cred)throw new Error('sem credencial');
+  const kw=await crypto.subtle.importKey('raw',bin(bio.wk),'AES-GCM',false,['decrypt']);
+  const s=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(bio.iv)},kw,bin(bio.se)));
+  sal=bin(c.sal);chave=await derivar(s,sal);
+  itens=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(c.iv)},chave,bin(c.d))));
+  cofre=JSON.stringify(c);abrirCofre();
+ }catch(e){aviso('Biometria não confirmada. Use a senha mestra.')}};
 
 /* ---------- PWA ---------- */
 let promptInstala=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstala=e;$('install').hidden=false});
 $('install').onclick=async()=>{if(!promptInstala)return;promptInstala.prompt();await promptInstala.userChoice;promptInstala=null;$('install').hidden=true};
-window.addEventListener('appinstalled',()=>{aviso('App instalado.')});
-if('serviceWorker' in navigator){
- window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-}
+window.addEventListener('appinstalled',()=>aviso('App instalado.'));
+if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
 
-if(!window.crypto?.subtle){aviso('Este navegador não permite criptografar. Abra no Chrome ou no Safari atualizado.');$('open').disabled=true}
+if(!window.crypto?.subtle){aviso('Este navegador não permite criptografar.');$('open').disabled=true}
 tela();
 </script>
 </body>
