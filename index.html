@@ -21,7 +21,7 @@ body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--in
 main{max-width:640px;margin:auto;padding:16px 16px 96px}
 h1{font-size:1.4rem;text-align:center;margin:8px 0 16px}
 h2{font-size:1.05rem;margin:24px 0 4px;padding-bottom:6px;border-bottom:3px solid var(--ac)}
-input,button,select,.file{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+input,button,select,.file,textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 input,select{width:100%;margin:4px 0 10px}
 button,.file{cursor:pointer;display:inline-block;margin:0 4px 8px 0}
 .p{background:var(--ac);color:#0c1524;border-color:var(--ac);font-weight:600}
@@ -69,18 +69,23 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 .toggle input{width:auto;margin:0}
 .hl{background:var(--hl);border-radius:3px;padding:0 1px}
 
-.modo-priv{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  background:var(--card);border:1px solid var(--line);border-radius:12px;
-  padding:12px 14px;margin:0 0 12px;
+/* Botão de privacidade mais limpo e compacto */
+#btnPriv{
+  display:inline-flex;align-items:center;gap:6px;
+  margin:0 0 10px 0;
+  padding:8px 14px;
+  border-radius:999px;
+  font-size:.88rem;
+  font-weight:600;
+  background:var(--card);
+  color:var(--ink);
+  border:1px solid var(--line);
+  cursor:pointer;
 }
-.modo-priv span{font-size:.95rem;color:var(--ink);font-weight:600}
-.modo-priv button{
-  margin:0;padding:10px 16px;font-size:.92rem;font-weight:700;
-  background:var(--card);color:var(--ink);border:1px solid var(--line);
-}
-.modo-priv button.ativo{
-  background:var(--ac);color:#0c1524;border-color:var(--ac);
+#btnPriv.ativo{
+  background:var(--ac);
+  color:#0c1524;
+  border-color:var(--ac);
 }
 
 #install{
@@ -108,9 +113,9 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 
 <div id="form" hidden>
 <label>O que é<input id="fn"></label>
-<label>Anotação / Senha (pode ter várias linhas)<textarea id="fu" rows="4" style="width:100%;margin:4px 0 10px;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px"></textarea></label>
+<label>Anotação / Senha (pode ter várias linhas)<textarea id="fu" rows="4" style="width:100%;margin:4px 0 10px"></textarea></label>
 <label>Senha principal (opcional)<input id="fs" type="password" autocomplete="off"></label>
-<label>Categoria<input id="fg" list="gs" placeholder="Ex.: Governo, Bancos, Trabalho"></label>
+<label>Categoria<input id="fg" list="gs" placeholder="Ex.: Governo, Bancos, Documentos, Trabalho"></label>
 <datalist id="gs"></datalist>
 <label>Importância
   <select id="fi">
@@ -122,10 +127,7 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 <button class="p" id="save">Salvar</button><button id="cancel">Cancelar</button>
 </div>
 
-<div class="modo-priv">
-  <span>Privacidade</span>
-  <button id="btnPriv">🔒 Ativar modo privacidade</button>
-</div>
+<button id="btnPriv">🔒 Modo privacidade</button>
 
 <div class="bar">
   <input id="q" type="search" placeholder="Buscar por nome ou anotação">
@@ -146,7 +148,7 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 
 <script>
 const $=i=>document.getElementById(i),KEY='cofre_simples_v3';
-const CATS=['Governo','Bancos','E-mails','Redes sociais','Trabalho','Lojas','Redes e equipamentos','Endereços','Outros'];
+const CATS=['Documentos','Governo','Bancos','E-mails','Redes sociais','Trabalho','Lojas','Redes e equipamentos','Endereços','Outros'];
 let itens=[],editando=null,abaAtual='Todas';
 let modoPrivacidade=false;
 const aviso=t=>$('msg').textContent=t;
@@ -158,10 +160,11 @@ const norm=s=>(s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300
 
 /* ==================== CATEGORIAS AUTOMÁTICAS ==================== */
 const SETORES=[
+['Documentos',/cpf|rg\b|cnpj|t[ií]tulo de eleitor|titulo de eleitor|cnh|passaporte|certid[aã]o|inscri[cç][aã]o municipal|documento|nascimento|casamento/i],
 ['Bancos',/banco|nubank|ita[uú]|bradesco|santander|caixa\b|inter\b|pix|paypal|mercado ?pago|picpay|cart[aã]o|porto seguro|lot[eé]rica/i],
 ['E-mails',/e-?mail|gmail|outlook|hotmail|yahoo|icloud/i],
 ['Redes sociais',/instagram|facebook|tiktok|youtube|twitter|linkedin|whats|telegram/i],
-['Governo',/gov\.br|gov\b|cpf|receita|inss|detran|serasa|cagece|enel|inscri|iptu|ipva/i],
+['Governo',/gov\.br|gov\b|receita|inss|detran|serasa|cagece|enel|inscri|iptu|ipva/i],
 ['Endereços',/rua|avenida|av\.|cep|bairro|endere[cç]o|monte prince/i],
 ['Redes e equipamentos',/wi-?fi|roteador|router|modem|c[aâ]mera|dvr|processadora|novastar|notebook|computador|servidor|rustdesk|bitfocus|companion|livelo|windows|debian/i],
 ['Trabalho',/evento|naza|resolume|companion|deepgram|github|netlify|canva|adobe|drive|deepseek|capcut|onpix|workplace/i],
@@ -174,14 +177,12 @@ function interpretar(texto){
   const achados=[];
   let setor='';
 
-  // Separa por blocos (linha em branco)
   const blocos = texto.split(/\r?\n\s*\r?\n/);
 
   for(const b of blocos){
     const linhas = b.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     if(!linhas.length) continue;
 
-    // Cabeçalho de categoria [Nome]
     if(linhas.length===1 && /^\[(.+)\]$/.test(linhas[0])){
       setor = linhas[0].match(/^\[(.+)\]$/)[1];
       continue;
@@ -191,7 +192,6 @@ function interpretar(texto){
     let anotacaoLinhas = [];
     let senha = '';
 
-    // Percorre linhas de baixo
     for(let i=1;i<linhas.length;i++){
       const l = linhas[i];
       const mSenha = l.match(/^senha\s*[:=]\s*(.*)$/i);
@@ -202,21 +202,19 @@ function interpretar(texto){
       }
     }
 
-    // Se o nome tiver "Senha:" na mesma linha, separa
     const mNomeSenha = nome.match(/^(.*?)\s+senha\s*[:=]\s*(.*)$/i);
     if(mNomeSenha){
       nome = mNomeSenha[1].trim();
       senha = mNomeSenha[2].trim();
     }
 
-    // Junta as linhas de anotação preservando as quebras com \n
     const anotacao = anotacaoLinhas.join('\n');
 
     achados.push({
       n: nome || 'Anotação',
-      u: anotacao, // guardamos a anotação no campo 'u' para manter compatibilidade
+      u: anotacao,
       s: senha,
-      g: setor || setorDe(nome),
+      g: setor || setorDe(nome + ' ' + anotacao),
       i: 1
     });
   }
@@ -351,7 +349,7 @@ function atualizarBtnPriv(){
     b.textContent='👁️ Mostrar tudo';
     b.classList.remove('ativo');
   }else{
-    b.textContent='🔒 Ativar modo privacidade';
+    b.textContent='🔒 Modo privacidade';
     b.classList.add('ativo');
   }
 }
@@ -368,7 +366,7 @@ $('q').oninput=mostrar;$('ordem').onchange=mostrar;$('soImp').onchange=mostrar;
 
 $('save').onclick=()=>{
  const n=$('fn').value.trim();if(!n)return aviso('Escreva o título/anotação.');
- const x={n,u:$('fu').value.trim(),s:$('fs').value,g:$('fg').value.trim()||setorDe(n),i:parseInt($('fi').value)||1};
+ const x={n,u:$('fu').value.trim(),s:$('fs').value,g:$('fg').value.trim()||setorDe(n+' '+$('fu').value),i:parseInt($('fi').value)||1};
  editando?Object.assign(editando,x):itens.push(x);gravar();fechar();mostrar();aviso('Salvo.')};
 
 $('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(itens)],{type:'application/json'}));a.download='backup-minhas-senhas.json';a.click();aviso('Backup baixado.')};
