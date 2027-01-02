@@ -25,7 +25,7 @@
 }
 *{box-sizing:border-box}
 body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--ink)}
-main{max-width:640px;margin:auto;padding:16px}
+main{max-width:640px;margin:auto;padding:16px 16px 96px}
 h1{font-size:1.4rem;text-align:center;margin:8px 0 16px}
 h2{font-size:1.05rem;margin:24px 0 4px;padding-bottom:6px;border-bottom:3px solid var(--ac)}
 input,button,select,.file{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -51,6 +51,29 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 .toggle{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;color:var(--mute);cursor:pointer;margin:0 0 8px}
 .toggle input{width:auto;margin:0}
 .hl{background:var(--hl);border-radius:3px;padding:0 1px}
+
+/* Botão flutuante de instalação */
+#install{
+  position:fixed;
+  right:16px;
+  bottom:16px;
+  z-index:999;
+  background:var(--ac);
+  color:#0c1524;
+  border:0;
+  border-radius:999px;
+  padding:12px 18px;
+  font-weight:700;
+  font-size:.95rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.45), 0 0 0 2px rgba(77,155,255,.25);
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  transition:transform .15s ease, box-shadow .15s ease;
+}
+#install:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.55), 0 0 0 2px rgba(77,155,255,.35)}
+#install:active{transform:translateY(0)}
 </style>
 </head>
 <body>
@@ -63,7 +86,6 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 <button id="bk">Baixar backup</button>
 <button id="expTxt">Exportar .txt</button>
 <label class="file">Restaurar backup<input type="file" id="rest" accept=".json" hidden></label>
-<button id="install" hidden>Instalar app</button>
 
 <div id="form" hidden>
 <label>O que é<input id="fn"></label>
@@ -95,6 +117,8 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 </main>
 
 <footer>Feito por NazaAmorim</footer>
+
+<button id="install" hidden>📲 Instalar app</button>
 
 <script>
 const $=i=>document.getElementById(i),KEY='cofre_simples';
@@ -267,7 +291,7 @@ $('rest').onchange=async e=>{
 let promptInstala=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstala=e;$('install').hidden=false});
 $('install').onclick=async()=>{if(!promptInstala)return;promptInstala.prompt();await promptInstala.userChoice;promptInstala=null;$('install').hidden=true};
-window.addEventListener('appinstalled',()=>aviso('App instalado.'));
+window.addEventListener('appinstalled',()=>{aviso('App instalado.');$('install').hidden=true});
 if('serviceWorker' in navigator){
   window.addEventListener('load',()=>{
     navigator.serviceWorker.register('sw.js')
