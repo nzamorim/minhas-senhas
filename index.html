@@ -25,32 +25,40 @@ input,button,select,.file{font:inherit;color:inherit;background:var(--card);bord
 input,select{width:100%;margin:4px 0 10px}
 button,.file{cursor:pointer;display:inline-block;margin:0 4px 8px 0}
 .p{background:var(--ac);color:#0c1524;border-color:var(--ac);font-weight:600}
-.item{background:var(--card);border-bottom:1px solid var(--line);padding:10px;border-radius:10px;margin-bottom:6px}
+.item{background:var(--card);border-bottom:1px solid var(--line);padding:14px;border-radius:12px;margin-bottom:10px}
 .item.imp3{border-left:4px solid var(--star)}
-.item b{display:block;font-size:1.05rem;margin-bottom:4px}
-.item small{color:var(--mute);display:block;word-break:break-all;margin-bottom:6px;font-size:.9rem}
+.item b{display:block;font-size:1.15rem;margin-bottom:4px;line-height:1.35}
+.item small{color:var(--mute);display:block;word-break:break-all;margin-bottom:6px;font-size:.95rem;line-height:1.4}
+
+/* SENHA GRANDE E VISÍVEL */
 .item .senha{
   display:block;
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  font-size:1.15rem;
+  font-size:1.7rem;
+  font-weight:700;
   letter-spacing:.04em;
-  color:var(--ink);
-  background:rgba(77,155,255,.08);
-  border:1px solid var(--line);
-  border-radius:8px;
-  padding:8px 10px;
-  margin:6px 0 8px;
+  color:#ffffff;
+  background:rgba(77,155,255,.14);
+  border:1px solid var(--ac);
+  border-radius:10px;
+  padding:12px 14px;
+  margin:8px 0 10px;
   word-break:break-all;
+  line-height:1.25;
 }
 .item .senha.oculta{
-  letter-spacing:.18em;
+  font-size:1.9rem;
+  letter-spacing:.25em;
   color:var(--mute);
+  font-weight:400;
+  background:rgba(42,58,92,.45);
+  border-color:var(--line);
 }
-.item button{padding:6px 10px;font-size:.85rem}
+.item button{padding:9px 13px;font-size:.9rem}
 #msg{color:var(--ac);min-height:1.4em;white-space:pre-wrap}
 footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32px}
 [hidden]{display:none!important}
-.star{cursor:pointer;font-size:1.1rem;user-select:none;margin-right:4px}
+.star{cursor:pointer;font-size:1.2rem;user-select:none;margin-right:4px}
 .star.on{color:var(--star)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .bar input{flex:1;min-width:140px;margin:0}
@@ -62,14 +70,19 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 .toggle input{width:auto;margin:0}
 .hl{background:var(--hl);border-radius:3px;padding:0 1px}
 
-/* Botão global de mostrar/ocultar senhas */
-.global-toggle{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  background:var(--card);border:1px solid var(--line);border-radius:10px;
-  padding:10px 12px;margin:0 0 10px;
+.modo-priv{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:var(--card);border:1px solid var(--line);border-radius:12px;
+  padding:12px 14px;margin:0 0 12px;
 }
-.global-toggle span{font-size:.9rem;color:var(--mute)}
-.global-toggle button{margin:0;padding:8px 14px;font-size:.9rem;background:var(--ac);color:#0c1524;border-color:var(--ac);font-weight:600}
+.modo-priv span{font-size:.95rem;color:var(--ink);font-weight:600}
+.modo-priv button{
+  margin:0;padding:10px 16px;font-size:.92rem;font-weight:700;
+  background:var(--card);color:var(--ink);border:1px solid var(--line);
+}
+.modo-priv button.ativo{
+  background:var(--ac);color:#0c1524;border-color:var(--ac);
+}
 
 #install{
   position:fixed;right:16px;bottom:16px;z-index:999;
@@ -110,9 +123,9 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 <button class="p" id="save">Salvar</button><button id="cancel">Cancelar</button>
 </div>
 
-<div class="global-toggle">
-  <span>Senhas na lista</span>
-  <button id="toggleAll">Mostrar todas</button>
+<div class="modo-priv">
+  <span>Privacidade</span>
+  <button id="btnPriv">🔒 Ativar modo privacidade</button>
 </div>
 
 <div class="bar">
@@ -136,7 +149,7 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 const $=i=>document.getElementById(i),KEY='cofre_simples';
 const CATS=['Governo','Bancos','E-mails','Redes sociais','Trabalho','Lojas','Redes e equipamentos','Endereços','Outros'];
 let itens=[],editando=null,abaAtual='Todas';
-let senhasVisiveis=false;
+let modoPrivacidade=false; // false = senhas visíveis; true = ocultas
 const aviso=t=>$('msg').textContent=t;
 
 function ler(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
@@ -146,7 +159,7 @@ const norm=s=>(s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300
 
 /* ==================== CATEGORIAS AUTOMÁTICAS ==================== */
 const SETORES=[
-['Bancos',/banco|nubank|ita[uú]|bradesco|santander|caixa\b|inter\b|pix|paypal|mercado ?pago|picpay|cart[aã]o|porto seguro/i],
+['Bancos',/banco|nubank|ita[uú]|bradesco|santander|caixa\b|inter\b|pix|paypal|mercado ?pago|picpay|cart[aã]o|porto seguro|lot[eé]rica/i],
 ['E-mails',/e-?mail|gmail|outlook|hotmail|yahoo|icloud/i],
 ['Redes sociais',/instagram|facebook|tiktok|youtube|twitter|linkedin|whats|telegram/i],
 ['Governo',/gov\.br|gov\b|cpf|receita|inss|detran|serasa|cagece|enel|inscri|iptu|ipva/i],
@@ -157,7 +170,7 @@ const SETORES=[
 ];
 const setorDe=t=>(SETORES.find(x=>x[1].test(t))||['Outros'])[0];
 
-/* ==================== PARSER TOLERANTE (IMPORTA TUDO) ==================== */
+/* ==================== PARSER TOLERANTE ==================== */
 const RE_EMAIL=/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
 const RE_CPF=/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/;
 const RE_CNPJ=/\b\d{2}\.?\d{3}\.?\d{3}\/?\d{4}-?\d{2}\b/;
@@ -165,6 +178,13 @@ const RE_CEP=/\b\d{5}-?\d{3}\b/;
 const RE_TEL=/\b\(?\d{2}\)?\s?\d{4,5}-?\d{4}\b/;
 const RE_END=/\b(rua|r\.|avenida|av\.|cep|bairro|n[uú]mero|endere[cç]o)/i;
 const RE_RG=/\b\d{1,2}\.?\d{3}\.?\d{3}-?[0-9xX]\b/;
+const RE_MARCADOR=/^(ag(?:[eê]ncia)?|c(?:onta)?|cart[aã]o|app|banco|senha|usu[aá]rio|user|login|password)\s*[:=]/i;
+
+function nomeCurto(t){
+  if(!t)return true;
+  const limpo=t.replace(/[^\p{L}\p{N}]/gu,'');
+  return limpo.length<3;
+}
 
 function pareceSenha(t){
   if(!t||t.length<4)return false;
@@ -182,17 +202,32 @@ function pareceSenha(t){
   return false;
 }
 
+function extrairSenhaDoTexto(txt){
+  if(!txt)return '';
+  let m=txt.match(/\*{1,2}\s*([^\s*]+(?:\s+[^\s*]+)?)\s*\*{1,2}/);
+  if(m)return m[1].trim();
+  m=txt.match(/(?:senha|pass(?:word)?)\s*[:\-]?\s*([^\s,;—–-]+)/i);
+  if(m)return m[1].trim();
+  return '';
+}
+
 function interpretar(texto){
   const achados=[];
   let setor='',bloco=null;
 
   const fim=()=>{
     if(bloco){
+      let nome=bloco.n||bloco.u||'Anotação';
+      if(nomeCurto(nome)){
+        if(bloco.u) nome = nome+' '+bloco.u;
+        else if(bloco.s) nome = nome+' '+bloco.s;
+        else nome = 'Anotação';
+      }
       achados.push({
-        n: bloco.n || bloco.u || 'Anotação',
+        n: nome,
         u: bloco.u || '',
         s: bloco.s || '',
-        g: bloco.g || setor || setorDe(bloco.n || ''),
+        g: bloco.g || setor || setorDe(nome),
         i: 1
       });
     }
@@ -206,31 +241,53 @@ function interpretar(texto){
     let m=l.match(/^\[(.+)\]$/);
     if(m){fim();setor=m[1];return}
 
-    m=l.match(/^(usu[aá]rio|user|login|e-?mail|senha|password)\s*[:=]\s*(.*)$/i);
+    m=l.match(/^(usu[aá]rio|user|login|e-?mail|senha|password|ag[eê]ncia|agencia|ag|conta|c|cart[aã]o|app)\s*[:=]\s*(.*)$/i);
     if(m){
       if(!bloco)bloco={n:'',u:'',s:'',g:setor,i:1};
-      const chave=/senha|pass/i.test(m[1])?'s':'u';
-      if(chave==='s'&&m[2])bloco.s=m[2].trim();
-      else if(chave==='u'&&m[2])bloco.u=m[2].trim();
+      const chave=m[1].toLowerCase();
+      const valor=m[2].trim();
+      if(/senha|pass/i.test(chave)&&valor) bloco.s=valor;
+      else if(valor) bloco.u = bloco.u ? bloco.u+'; '+valor : valor;
       return;
     }
 
-    const sep=[/\t/,/\s*;\s*/,/\s*\|\s*/,/\s+[-–—]\s+/].find(r=>r.test(l));
+    const sep=[/\t/,/\s*;\s*/,/\s*\|\s*/,/\s+[—–]\s+/,/\s+-\s+/].find(r=>r.test(l));
     if(sep){
       fim();
       const p=l.split(sep).map(x=>x.trim()).filter(Boolean);
       if(p.length>=2){
-        const nome=p[0];
+        let nome=p[0];
         let u='',s='';
-        for(let k=1;k<p.length;k++){
-          if(RE_EMAIL.test(p[k])&&!u)u=p[k];
-          else if(pareceSenha(p[k])&&!s)s=p[k];
-          else if(!u)u=p[k];
-          else if(!s)s=p[k];
+        let inicio=1;
+        if(nomeCurto(nome)||RE_MARCADOR.test(nome)){
+          nome=''; inicio=0;
+        }
+        for(let k=inicio;k<p.length;k++){
+          const item=p[k];
+          const senhaExtraida=extrairSenhaDoTexto(item);
+          if(senhaExtraida && !s){
+            s=senhaExtraida;
+            const resto=item.replace(senhaExtraida,'').replace(/\*+/g,'').replace(/senha|pass(?:word)?/ig,'').replace(/^[\s:\-—–]+|[\s:\-—–]+$/g,'').trim();
+            if(resto && !u) u=resto;
+            continue;
+          }
+          if(RE_MARCADOR.test(item)){
+            if(u) u+='; '+item; else u=item;
+            continue;
+          }
+          if(RE_EMAIL.test(item)&&!u)u=item;
+          else if(pareceSenha(item)&&!s)s=item;
+          else if(!u)u=item;
+          else if(!s)s=item;
+        }
+        if(!nome){
+          const primeiroBom = p.find(x=>!nomeCurto(x)&&!RE_MARCADOR.test(x)) || l;
+          nome=primeiroBom;
         }
         achados.push({n:nome,u,s,g:setor||setorDe(nome),i:1});
       }else{
-        achados.push({n:l,u:'',s:'',g:setor||setorDe(l),i:1});
+        const limpo=l.replace(/[\s—–-]+$/,'').trim();
+        achados.push({n:limpo||l,u:'',s:'',g:setor||setorDe(limpo||l),i:1});
       }
       return;
     }
@@ -238,20 +295,21 @@ function interpretar(texto){
     if(/,/.test(l)){
       fim();
       const partes=l.split(',').map(x=>x.trim()).filter(Boolean);
-      let nome=partes[0];
-      let u='',s='';
-      for(let k=1;k<partes.length;k++){
+      let nome=partes[0],u='',s='';
+      let inicio=1;
+      if(nomeCurto(nome)||RE_MARCADOR.test(nome)){nome='';inicio=0;}
+      for(let k=inicio;k<partes.length;k++){
         const p=partes[k];
+        const senhaExtraida=extrairSenhaDoTexto(p);
+        if(senhaExtraida && !s){s=senhaExtraida;continue}
+        if(RE_MARCADOR.test(p)){u=u?u+'; '+p:p;continue}
         if(RE_EMAIL.test(p)&&!u){u=p;continue}
         if(RE_CPF.test(p)||RE_CNPJ.test(p)||RE_RG.test(p)||RE_CEP.test(p)||RE_END.test(p))continue;
         if(pareceSenha(p)&&!s){s=p;continue}
         if(!u&&!s){u=p;continue}
       }
-      if(!s){
-        achados.push({n:l,u:'',s:'',g:setor||setorDe(l),i:1});
-      }else{
-        achados.push({n:nome,u,s,g:setor||setorDe(nome),i:1});
-      }
+      if(!nome||!s)achados.push({n:l,u:'',s:'',g:setor||setorDe(l),i:1});
+      else achados.push({n:nome,u,s,g:setor||setorDe(nome),i:1});
       return;
     }
 
@@ -357,11 +415,11 @@ function mostrar(){
   const s=document.createElement('div');
   s.className='senha';
   if(x.s){
-    if(senhasVisiveis){
-      s.textContent=x.s;
-    }else{
+    if(modoPrivacidade){
       s.textContent='••••••••••••';
       s.classList.add('oculta');
+    }else{
+      s.textContent=x.s;
     }
   }else{
     s.textContent='(sem senha — anotação)';
@@ -371,9 +429,9 @@ function mostrar(){
 
   if(x.s){
     d.append(
-      botao(senhasVisiveis?'Ocultar':'Mostrar',b=>{
-        senhasVisiveis=!senhasVisiveis;
-        atualizarToggleAll();
+      botao(modoPrivacidade?'Mostrar':'Ocultar',b=>{
+        modoPrivacidade=!modoPrivacidade;
+        atualizarBtnPriv();
         mostrar();
       }),
       botao('Copiar',async()=>{try{await navigator.clipboard.writeText(x.s);aviso('Senha copiada.')}catch(e){aviso('Não consegui copiar.')}})
@@ -392,12 +450,19 @@ function mostrar(){
  }
  $('gs').replaceChildren(...[...new Set([...CATS,...itens.map(x=>x.g).filter(Boolean)])].map(v=>new Option(v,v)))}
 
-function atualizarToggleAll(){
-  $('toggleAll').textContent=senhasVisiveis?'Ocultar todas':'Mostrar todas';
+function atualizarBtnPriv(){
+  const b=$('btnPriv');
+  if(modoPrivacidade){
+    b.textContent='👁️ Mostrar senhas';
+    b.classList.remove('ativo');
+  }else{
+    b.textContent='🔒 Ativar modo privacidade';
+    b.classList.add('ativo');
+  }
 }
-$('toggleAll').onclick=()=>{
-  senhasVisiveis=!senhasVisiveis;
-  atualizarToggleAll();
+$('btnPriv').onclick=()=>{
+  modoPrivacidade=!modoPrivacidade;
+  atualizarBtnPriv();
   mostrar();
 };
 
@@ -455,7 +520,7 @@ if('serviceWorker' in navigator){
   });
 }
 
-atualizarToggleAll();
+atualizarBtnPriv();
 itens=ler();mostrar();
 </script>
 </body>
