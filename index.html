@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#0c1524">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Minhas Senhas">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icone-192.png">
 <title>Minhas Senhas</title>
 <style>
 :root{
@@ -57,6 +63,7 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 <button id="bk">Baixar backup</button>
 <button id="expTxt">Exportar .txt</button>
 <label class="file">Restaurar backup<input type="file" id="rest" accept=".json" hidden></label>
+<button id="install" hidden>Instalar app</button>
 
 <div id="form" hidden>
 <label>O que é<input id="fn"></label>
@@ -255,6 +262,19 @@ $('rest').onchange=async e=>{
   itens=c;gravar();mostrar();aviso('Backup restaurado.')}
  catch(err){aviso('Arquivo inválido.')}
  e.target.value=''};
+
+/* ---------- PWA ---------- */
+let promptInstala=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstala=e;$('install').hidden=false});
+$('install').onclick=async()=>{if(!promptInstala)return;promptInstala.prompt();await promptInstala.userChoice;promptInstala=null;$('install').hidden=true};
+window.addEventListener('appinstalled',()=>aviso('App instalado.'));
+if('serviceWorker' in navigator){
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('sw.js')
+      .then(r=>console.log('SW ok:',r.scope))
+      .catch(e=>{console.error('SW falhou:',e);aviso('Modo offline indisponível (SW falhou).')});
+  });
+}
 
 itens=ler();mostrar();
 </script>
