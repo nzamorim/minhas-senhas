@@ -1,7 +1,7 @@
 {
   "name": "Minhas Senhas",
   "short_name": "Minhas Senhas",
-  "description": "Organizador de senhas local, feito por NazaAmorim.",
+  "description": "Organizador de senhas e anotações, feito por NazaAmorim.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

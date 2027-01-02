@@ -1,4 +1,4 @@
-const CACHE = 'minhas-senhas-simples-v1';
+const CACHE = 'minhas-senhas-simples-v2';
 const ARQ = ['./index.html', './manifest.json', './icone-192.png', './icone-512.png'];
 
 self.addEventListener('install', e => {
