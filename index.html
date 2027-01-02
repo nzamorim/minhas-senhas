@@ -3,46 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src 'self' data:; manifest-src 'self'; connect-src 'self'; worker-src 'self'">
-<meta name="theme-color" content="#0a5bc4">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Minhas Senhas">
-<link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="theme-color" content="#0c1524">
 <title>Minhas Senhas</title>
 <style>
-:root{--bg:#eef2f7;--card:#fff;--ink:#14233b;--mute:#5a6b85;--line:#d5deeb;--ac:#0a5bc4;--star:#f5a623;--hl:#ffe58a;color-scheme:light}
-@media(prefers-color-scheme:dark){:root{--bg:#0c1524;--card:#15213a;--ink:#e8eefa;--mute:#9dafcd;--line:#2a3a5c;--ac:#4d9bff;--star:#ffc857;--hl:#5a4a12;color-scheme:dark}}
+:root{
+  --bg:#0c1524;
+  --card:#15213a;
+  --ink:#e8eefa;
+  --mute:#9dafcd;
+  --line:#2a3a5c;
+  --ac:#4d9bff;
+  --star:#ffc857;
+  --hl:#5a4a12;
+  color-scheme:dark;
+}
 *{box-sizing:border-box}
 body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--ink)}
 main{max-width:640px;margin:auto;padding:16px}
-header{display:flex;justify-content:center;margin-bottom:4px}
-header a{color:var(--ac);text-decoration:none;font-size:.9rem;font-weight:600}
-h1{font-size:1.4rem;text-align:center;margin-top:8px}
+h1{font-size:1.4rem;text-align:center;margin:8px 0 16px}
 h2{font-size:1.05rem;margin:24px 0 4px;padding-bottom:6px;border-bottom:3px solid var(--ac)}
 input,button,select,.file{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 input,select{width:100%;margin:4px 0 10px}
 button,.file{cursor:pointer;display:inline-block;margin:0 4px 8px 0}
-.p{background:var(--ac);color:#fff;border-color:var(--ac)}
-.item{background:var(--card);border-bottom:1px solid var(--line);padding:10px}
+.p{background:var(--ac);color:#0c1524;border-color:var(--ac);font-weight:600}
+.item{background:var(--card);border-bottom:1px solid var(--line);padding:10px;border-radius:10px;margin-bottom:6px}
 .item.imp3{border-left:4px solid var(--star)}
-.item b{display:block}.item small{color:var(--mute);display:block;word-break:break-all;margin-bottom:6px}
+.item b{display:block}
+.item small{color:var(--mute);display:block;word-break:break-all;margin-bottom:6px}
 .item button{padding:6px 10px;font-size:.85rem}
 #msg{color:var(--ac);min-height:1.4em;white-space:pre-wrap}
 footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32px}
 [hidden]{display:none!important}
-.bio{background:var(--card);border:2px dashed var(--ac);border-radius:12px;padding:12px;margin:12px 0}
-.bio p{margin:0 0 8px;font-size:.9rem;color:var(--mute)}
 .star{cursor:pointer;font-size:1.1rem;user-select:none;margin-right:4px}
 .star.on{color:var(--star)}
 .bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .bar input{flex:1;min-width:140px;margin:0}
 .bar select{width:auto;margin:0}
-.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;scrollbar-width:thin}
-.tab{white-space:nowrap;border-radius:999px;padding:6px 12px;font-size:.85rem;background:var(--card);border:1px solid var(--line);cursor:pointer}
-.tab.on{background:var(--ac);color:#fff;border-color:var(--ac);font-weight:600}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.tab{white-space:nowrap;border-radius:999px;padding:6px 12px;font-size:.85rem;background:var(--card);border:1px solid var(--line);cursor:pointer;color:var(--ink)}
+.tab.on{background:var(--ac);color:#0c1524;border-color:var(--ac);font-weight:600}
 .toggle{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;color:var(--mute);cursor:pointer;margin:0 0 8px}
 .toggle input{width:auto;margin:0}
 .hl{background:var(--hl);border-radius:3px;padding:0 1px}
@@ -50,32 +49,14 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 </head>
 <body>
 <main>
-<header><a href="https://instagram.com/nazaeventos" target="_blank" rel="noopener">📷 @nazaeventos</a></header>
 <h1>Minhas Senhas</h1>
 <p id="msg" role="status"></p>
 
-<section id="lock">
-<p id="intro"></p>
-<label>Senha mestra<input id="m1" type="password" autocomplete="off"></label>
-<label id="l2">Repita a senha mestra<input id="m2" type="password" autocomplete="off"></label>
-<button class="p" id="open">Abrir</button>
-<button id="bioUnlock" hidden>👆 Abrir com biometria</button>
-<label class="file">Restaurar backup<input type="file" id="rest" accept=".json" hidden></label>
-<button id="install" hidden>Instalar app</button>
-</section>
-
-<section id="vault" hidden>
 <label class="file p">Importar arquivo .txt<input type="file" id="txt" accept=".txt,text/plain" hidden></label>
 <button id="new">Adicionar</button>
 <button id="bk">Baixar backup</button>
 <button id="expTxt">Exportar .txt</button>
-<button id="out">Bloquear</button>
-
-<div class="bio" id="bioBox" hidden>
-  <p><b>Biometria</b> — abra o cofre com digital ou Face ID, sem digitar a senha mestra. A senha mestra continua valendo como reserva.</p>
-  <button id="bioOn" class="p">Ativar biometria</button>
-  <button id="bioOff" hidden>Desativar biometria</button>
-</div>
+<label class="file">Restaurar backup<input type="file" id="rest" accept=".json" hidden></label>
 
 <div id="form" hidden>
 <label>O que é<input id="fn"></label>
@@ -104,57 +85,20 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 <label class="toggle"><input type="checkbox" id="soImp"> Só importantes (⭐⭐ e ⭐⭐⭐)</label>
 <div class="tabs" id="tabs"></div>
 <div id="list"></div>
-</section>
 </main>
 
 <footer>Feito por NazaAmorim</footer>
 
 <script>
-const $=i=>document.getElementById(i),KEY='cofre',BIOKEY='cofre_bio';
+const $=i=>document.getElementById(i),KEY='cofre_simples';
 const CATS=['Governo','Bancos','E-mails','Redes sociais','Trabalho','Lojas','Redes e equipamentos','Outros'];
-let itens=[],chave,sal,editando=null,cofre='';
-let abaAtual='Todas';
+let itens=[],editando=null,abaAtual='Todas';
 const aviso=t=>$('msg').textContent=t;
-const ler=()=>{try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}};
-const b64=a=>{let s='';new Uint8Array(a).forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
-const bin=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+
+function ler(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
+function gravar(){try{localStorage.setItem(KEY,JSON.stringify(itens))}catch(e){aviso('Não consegui salvar. Baixe o backup antes de fechar.')}}
 
 const norm=s=>(s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-
-async function derivar(senha,s){
- const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(senha),'PBKDF2',false,['deriveKey']);
- return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:600000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
-
-async function gravar(){
- const iv=crypto.getRandomValues(new Uint8Array(12));
- const d=await crypto.subtle.encrypt({name:'AES-GCM',iv},chave,new TextEncoder().encode(JSON.stringify(itens)));
- cofre=JSON.stringify({v:1,sal:b64(sal),iv:b64(iv),d:b64(d)});
- try{localStorage.setItem(KEY,cofre)}catch(e){aviso('Não consegui salvar. Baixe o backup antes de fechar.')}}
-
-function tela(){
- const tem=!!ler(),bio=lerBio();
- $('l2').hidden=tem;$('open').textContent=tem?'Abrir':'Criar cofre';
- $('intro').textContent=tem
-  ?'Digite a senha mestra ou use a biometria.'
-  :'Crie uma senha mestra com pelo menos 10 caracteres. Anote em lugar seguro — se perder, não há recuperação.';
- $('bioUnlock').hidden=!(tem&&bio);
-}
-
-$('open').onclick=async()=>{
- const s=$('m1').value,c=ler();
- try{
-  if(c){sal=bin(c.sal);chave=await derivar(s,sal);
-   itens=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(c.iv)},chave,bin(c.d))));cofre=JSON.stringify(c)}
-  else{if(s.length<10)return aviso('Use pelo menos 10 caracteres.');if(s!==$('m2').value)return aviso('As duas senhas não são iguais.');
-   sal=crypto.getRandomValues(new Uint8Array(16));chave=await derivar(s,sal);itens=[];await gravar()}
- }catch(e){return aviso('Senha mestra incorreta ou cofre danificado.')}
- abrirCofre()};
-
-function abrirCofre(){
- $('m1').value=$('m2').value='';$('lock').hidden=true;$('vault').hidden=false;aviso('');
- abaAtual='Todas';mostrar();atualizarBioBox()}
-
-$('out').onclick=()=>location.reload();
 
 /* ==================== CATEGORIAS AUTOMÁTICAS ==================== */
 const SETORES=[['Bancos',/banco|nubank|ita[uú]|bradesco|santander|caixa\b|inter\b|pix|paypal|mercado ?pago|picpay|cart[aã]o/i],
@@ -187,7 +131,7 @@ $('txt').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  const {achados,falhas}=interpretar(await f.text());e.target.value='';
  let n=0;for(const a of achados)if(!itens.some(x=>x.n===a.n&&x.u===a.u&&x.s===a.s)){itens.push(a);n++}
- await gravar();mostrar();
+ gravar();mostrar();
  aviso(`${n} senhas importadas.`+(falhas.length?`\nNão entendi: ${falhas.join(', ')}.`:'\nApague o .txt depois.'))};
 
 function botao(t,f){const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);return b}
@@ -254,15 +198,15 @@ function mostrar(){
   const top=document.createElement('div');
   const est=document.createElement('span');est.className='star'+(x.i>1?' on':'');est.textContent=x.i===3?'⭐⭐⭐':x.i===2?'⭐⭐':'⭐';
   est.title='Clique para mudar a importância';
-  est.onclick=async()=>{x.i=(x.i||1)%3+1;await gravar();mostrar()};
+  est.onclick=()=>{x.i=(x.i||1)%3+1;gravar();mostrar()};
   const n=document.createElement('b');n.append(marcar(x.n,qNorm));top.append(est,n);
   const u=document.createElement('small');u.append(marcar(x.u,qNorm));
   const s=document.createElement('small');s.textContent='••••••••';
   d.append(top,u,s,
    botao('Mostrar',b=>{const v=b.textContent==='Mostrar';s.textContent=v?x.s:'••••••••';b.textContent=v?'Ocultar':'Mostrar'}),
-   botao('Copiar',async()=>{try{await navigator.clipboard.writeText(x.s);aviso('Senha copiada.');setTimeout(()=>navigator.clipboard.writeText('').catch(()=>{}),30000)}catch(e){aviso('Não consegui copiar.')}}),
+   botao('Copiar',async()=>{try{await navigator.clipboard.writeText(x.s);aviso('Senha copiada.')}catch(e){aviso('Não consegui copiar.')}}),
    botao('Editar',()=>abrir(x)),
-   botao('Apagar',async b=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar';return}itens.splice(itens.indexOf(x),1);await gravar();mostrar()}));
+   botao('Apagar',b=>{if(!b.dataset.ok){b.dataset.ok=1;b.textContent='Confirmar';return}itens.splice(itens.indexOf(x),1);gravar();mostrar()}));
   L.append(d)}
 
  if(!vis.length){
@@ -277,15 +221,15 @@ const fechar=()=>{$('fn').value=$('fu').value=$('fs').value=$('fg').value='';$('
 $('new').onclick=()=>abrir();$('cancel').onclick=fechar;
 $('q').oninput=mostrar;$('ordem').onchange=mostrar;$('soImp').onchange=mostrar;
 
-$('save').onclick=async()=>{
+$('save').onclick=()=>{
  const n=$('fn').value.trim();if(!n)return aviso('Escreva o que é essa senha.');
  const x={n,u:$('fu').value.trim(),s:$('fs').value,g:$('fg').value.trim()||setorDe(n),i:parseInt($('fi').value)||1};
- editando?Object.assign(editando,x):itens.push(x);await gravar();fechar();mostrar();aviso('Salvo.')};
+ editando?Object.assign(editando,x):itens.push(x);gravar();fechar();mostrar();aviso('Salvo.')};
 
-$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([cofre],{type:'application/json'}));a.download='backup-minhas-senhas.json';a.click();aviso('Backup baixado. Abre com a mesma senha mestra.')};
+$('bk').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(itens)],{type:'application/json'}));a.download='backup-minhas-senhas.json';a.click();aviso('Backup baixado.')};
 
-/* ==================== EXPORTAR .TXT ORGANIZADO ==================== */
 $('expTxt').onclick=()=>{
+ if(!confirm('Isso vai baixar TODAS as senhas em texto puro. Continuar?'))return;
  const grupos={};
  itens.forEach(x=>{const g=x.g||'Outros';(grupos[g]=grupos[g]||[]).push(x)});
  const cats=Object.keys(grupos).sort((a,b)=>a.localeCompare(b,'pt'));
@@ -302,89 +246,17 @@ $('expTxt').onclick=()=>{
  a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain;charset=utf-8'}));
  a.download='minhas-senhas-organizado.txt';
  a.click();
- aviso('TXT organizado baixado. ATENÇÃO: é texto puro, sem criptografia. Guarde com cuidado.');
+ aviso('TXT baixado. É texto puro — guarde com cuidado.');
 };
 
 $('rest').onchange=async e=>{
- try{const t=await e.target.files[0].text(),c=JSON.parse(t);if(!c.sal||!c.iv||!c.d)throw 0;
-  if(ler()){aviso('Já existe um cofre aqui. Restaure só em aparelho vazio.');return}
-  localStorage.setItem(KEY,t);tela();aviso('Backup restaurado. Digite a senha mestra dele.')}
+ try{const t=await e.target.files[0].text(),c=JSON.parse(t);if(!Array.isArray(c))throw 0;
+  if(itens.length&&!confirm('Já existem senhas aqui. Substituir pelas do backup?'))return;
+  itens=c;gravar();mostrar();aviso('Backup restaurado.')}
  catch(err){aviso('Arquivo inválido.')}
  e.target.value=''};
 
-/* ==================== BIOMETRIA ==================== */
-const b64url=buf=>btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
-const deB64url=s=>Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
-function lerBio(){try{return JSON.parse(localStorage.getItem(BIOKEY))}catch(e){return null}}
-function salvarBio(o){localStorage.setItem(BIOKEY,JSON.stringify(o))}
-function apagarBio(){localStorage.removeItem(BIOKEY)}
-
-async function bioDisponivel(){
- if(!window.PublicKeyCredential)return false;
- try{return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}
- catch(e){return false}}
-
-async function atualizarBioBox(){
- const box=$('bioBox');const disp=await bioDisponivel();
- if(!disp){box.hidden=true;return}
- box.hidden=false;const bio=lerBio();
- $('bioOn').hidden=!!bio;$('bioOff').hidden=!bio;
- if(bio)$('bioOn').textContent='Biometria ativada';
-}
-
-$('bioOn').onclick=async()=>{
- if(!(await bioDisponivel()))return aviso('Este aparelho não suporta biometria.');
- const c=ler();if(!c)return aviso('Crie o cofre primeiro.');
- const s=prompt('Digite a senha mestra para ativar a biometria:');
- if(s===null)return;
- try{
-  const salTmp=bin(c.sal);const chaveTmp=await derivar(s,salTmp);
-  await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(c.iv)},chaveTmp,bin(c.d));
-  const challenge=crypto.getRandomValues(new Uint8Array(32));
-  const userId=crypto.getRandomValues(new Uint8Array(16));
-  const cred=await navigator.credentials.create({publicKey:{
-   challenge,rp:{name:'Minhas Senhas'},
-   user:{id:userId,name:'cofre-local',displayName:'Minhas Senhas'},
-   pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
-   authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required',residentKey:'preferred'},
-   timeout:60000,attestation:'none'}});
-  if(!cred)throw new Error('sem credencial');
-  const wrapKey=crypto.getRandomValues(new Uint8Array(32));
-  const ivWrap=crypto.getRandomValues(new Uint8Array(12));
-  const kw=await crypto.subtle.importKey('raw',wrapKey,'AES-GCM',false,['encrypt','decrypt']);
-  const senhaEmbrulhada=await crypto.subtle.encrypt({name:'AES-GCM',iv:ivWrap},kw,new TextEncoder().encode(s));
-  salvarBio({id:b64url(cred.rawId),wk:b64(wrapKey),iv:b64(ivWrap),se:b64(senhaEmbrulhada)});
-  aviso('Biometria ativada. Agora você entra com o dedo ou rosto.');
-  atualizarBioBox();tela();
- }catch(e){aviso('Não deu para ativar: '+(e.message||'cancelado'))}};
-
-$('bioOff').onclick=async()=>{apagarBio();aviso('Biometria desativada.');atualizarBioBox();tela()};
-
-$('bioUnlock').onclick=async()=>{
- const bio=lerBio(),c=ler();
- if(!bio||!c)return aviso('Biometria não ativada.');
- try{
-  const challenge=crypto.getRandomValues(new Uint8Array(32));
-  const cred=await navigator.credentials.get({publicKey:{
-   challenge,allowCredentials:[{type:'public-key',id:deB64url(bio.id)}],
-   userVerification:'required',timeout:60000}});
-  if(!cred)throw new Error('sem credencial');
-  const kw=await crypto.subtle.importKey('raw',bin(bio.wk),'AES-GCM',false,['decrypt']);
-  const s=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(bio.iv)},kw,bin(bio.se)));
-  sal=bin(c.sal);chave=await derivar(s,sal);
-  itens=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:bin(c.iv)},chave,bin(c.d))));
-  cofre=JSON.stringify(c);abrirCofre();
- }catch(e){aviso('Biometria não confirmada. Use a senha mestra.')}};
-
-/* ---------- PWA ---------- */
-let promptInstala=null;
-window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();promptInstala=e;$('install').hidden=false});
-$('install').onclick=async()=>{if(!promptInstala)return;promptInstala.prompt();await promptInstala.userChoice;promptInstala=null;$('install').hidden=true};
-window.addEventListener('appinstalled',()=>aviso('App instalado.'));
-if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}))}
-
-if(!window.crypto?.subtle){aviso('Este navegador não permite criptografar.');$('open').disabled=true}
-tela();
+itens=ler();mostrar();
 </script>
 </body>
 </html>
