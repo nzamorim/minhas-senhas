@@ -27,8 +27,25 @@ button,.file{cursor:pointer;display:inline-block;margin:0 4px 8px 0}
 .p{background:var(--ac);color:#0c1524;border-color:var(--ac);font-weight:600}
 .item{background:var(--card);border-bottom:1px solid var(--line);padding:10px;border-radius:10px;margin-bottom:6px}
 .item.imp3{border-left:4px solid var(--star)}
-.item b{display:block}
-.item small{color:var(--mute);display:block;word-break:break-all;margin-bottom:6px}
+.item b{display:block;font-size:1.05rem;margin-bottom:4px}
+.item small{color:var(--mute);display:block;word-break:break-all;margin-bottom:6px;font-size:.9rem}
+.item .senha{
+  display:block;
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:1.15rem;
+  letter-spacing:.04em;
+  color:var(--ink);
+  background:rgba(77,155,255,.08);
+  border:1px solid var(--line);
+  border-radius:8px;
+  padding:8px 10px;
+  margin:6px 0 8px;
+  word-break:break-all;
+}
+.item .senha.oculta{
+  letter-spacing:.18em;
+  color:var(--mute);
+}
 .item button{padding:6px 10px;font-size:.85rem}
 #msg{color:var(--ac);min-height:1.4em;white-space:pre-wrap}
 footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32px}
@@ -44,6 +61,15 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 .toggle{display:inline-flex;align-items:center;gap:6px;font-size:.9rem;color:var(--mute);cursor:pointer;margin:0 0 8px}
 .toggle input{width:auto;margin:0}
 .hl{background:var(--hl);border-radius:3px;padding:0 1px}
+
+/* Botão global de mostrar/ocultar senhas */
+.global-toggle{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--card);border:1px solid var(--line);border-radius:10px;
+  padding:10px 12px;margin:0 0 10px;
+}
+.global-toggle span{font-size:.9rem;color:var(--mute)}
+.global-toggle button{margin:0;padding:8px 14px;font-size:.9rem;background:var(--ac);color:#0c1524;border-color:var(--ac);font-weight:600}
 
 #install{
   position:fixed;right:16px;bottom:16px;z-index:999;
@@ -84,6 +110,11 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 <button class="p" id="save">Salvar</button><button id="cancel">Cancelar</button>
 </div>
 
+<div class="global-toggle">
+  <span>Senhas na lista</span>
+  <button id="toggleAll">Mostrar todas</button>
+</div>
+
 <div class="bar">
   <input id="q" type="search" placeholder="Buscar por nome, usuário ou categoria">
   <select id="ordem">
@@ -105,6 +136,7 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 const $=i=>document.getElementById(i),KEY='cofre_simples';
 const CATS=['Governo','Bancos','E-mails','Redes sociais','Trabalho','Lojas','Redes e equipamentos','Endereços','Outros'];
 let itens=[],editando=null,abaAtual='Todas';
+let senhasVisiveis=false;
 const aviso=t=>$('msg').textContent=t;
 
 function ler(){try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}}
@@ -321,17 +353,29 @@ function mostrar(){
   est.onclick=()=>{x.i=(x.i||1)%3+1;gravar();mostrar()};
   const n=document.createElement('b');n.append(marcar(x.n,qNorm));top.append(est,n);
   const u=document.createElement('small');u.append(marcar(x.u,qNorm));
-  const s=document.createElement('small');
+
+  const s=document.createElement('div');
+  s.className='senha';
   if(x.s){
-    s.textContent='••••••••';
+    if(senhasVisiveis){
+      s.textContent=x.s;
+    }else{
+      s.textContent='••••••••••••';
+      s.classList.add('oculta');
+    }
   }else{
     s.textContent='(sem senha — anotação)';
+    s.classList.add('oculta');
   }
   d.append(top,u,s);
 
   if(x.s){
     d.append(
-      botao('Mostrar',b=>{const v=b.textContent==='Mostrar';s.textContent=v?x.s:'••••••••';b.textContent=v?'Ocultar':'Mostrar'}),
+      botao(senhasVisiveis?'Ocultar':'Mostrar',b=>{
+        senhasVisiveis=!senhasVisiveis;
+        atualizarToggleAll();
+        mostrar();
+      }),
       botao('Copiar',async()=>{try{await navigator.clipboard.writeText(x.s);aviso('Senha copiada.')}catch(e){aviso('Não consegui copiar.')}})
     );
   }
@@ -347,6 +391,15 @@ function mostrar(){
    :'Importe o seu arquivo .txt ou clique em Adicionar.';
  }
  $('gs').replaceChildren(...[...new Set([...CATS,...itens.map(x=>x.g).filter(Boolean)])].map(v=>new Option(v,v)))}
+
+function atualizarToggleAll(){
+  $('toggleAll').textContent=senhasVisiveis?'Ocultar todas':'Mostrar todas';
+}
+$('toggleAll').onclick=()=>{
+  senhasVisiveis=!senhasVisiveis;
+  atualizarToggleAll();
+  mostrar();
+};
 
 function abrir(x){editando=x;$('fn').value=x?.n||'';$('fu').value=x?.u||'';$('fs').value=x?.s||'';$('fg').value=x?.g||'';$('fi').value=x?.i||1;$('form').hidden=false;$('form').scrollIntoView()}
 const fechar=()=>{$('fn').value=$('fu').value=$('fs').value=$('fg').value='';$('fi').value=1;$('form').hidden=true;editando=null};
@@ -402,6 +455,7 @@ if('serviceWorker' in navigator){
   });
 }
 
+atualizarToggleAll();
 itens=ler();mostrar();
 </script>
 </body>
