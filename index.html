@@ -13,15 +13,8 @@
 <title>Minhas Senhas</title>
 <style>
 :root{
-  --bg:#0c1524;
-  --card:#15213a;
-  --ink:#e8eefa;
-  --mute:#9dafcd;
-  --line:#2a3a5c;
-  --ac:#4d9bff;
-  --star:#ffc857;
-  --hl:#5a4a12;
-  color-scheme:dark;
+  --bg:#0c1524;--card:#15213a;--ink:#e8eefa;--mute:#9dafcd;--line:#2a3a5c;
+  --ac:#4d9bff;--star:#ffc857;--hl:#5a4a12;color-scheme:dark;
 }
 *{box-sizing:border-box}
 body{margin:0;font:16px system-ui,sans-serif;background:var(--bg);color:var(--ink)}
@@ -52,27 +45,15 @@ footer{text-align:center;color:var(--mute);font-size:.85rem;padding:24px 16px 32
 .toggle input{width:auto;margin:0}
 .hl{background:var(--hl);border-radius:3px;padding:0 1px}
 
-/* Botão flutuante de instalação */
 #install{
-  position:fixed;
-  right:16px;
-  bottom:16px;
-  z-index:999;
-  background:var(--ac);
-  color:#0c1524;
-  border:0;
-  border-radius:999px;
-  padding:12px 18px;
-  font-weight:700;
-  font-size:.95rem;
-  box-shadow:0 6px 18px rgba(0,0,0,.45), 0 0 0 2px rgba(77,155,255,.25);
-  cursor:pointer;
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  transition:transform .15s ease, box-shadow .15s ease;
+  position:fixed;right:16px;bottom:16px;z-index:999;
+  background:var(--ac);color:#0c1524;border:0;border-radius:999px;
+  padding:12px 18px;font-weight:700;font-size:.95rem;
+  box-shadow:0 6px 18px rgba(0,0,0,.45),0 0 0 2px rgba(77,155,255,.25);
+  cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  transition:transform .15s ease,box-shadow .15s ease;
 }
-#install:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.55), 0 0 0 2px rgba(77,155,255,.35)}
+#install:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 0 2px rgba(77,155,255,.35)}
 #install:active{transform:translateY(0)}
 </style>
 </head>
@@ -132,38 +113,129 @@ function gravar(){try{localStorage.setItem(KEY,JSON.stringify(itens))}catch(e){a
 const norm=s=>(s||'').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 
 /* ==================== CATEGORIAS AUTOMÁTICAS ==================== */
-const SETORES=[['Bancos',/banco|nubank|ita[uú]|bradesco|santander|caixa\b|inter\b|pix|paypal|mercado ?pago|picpay|cart[aã]o/i],
+const SETORES=[['Bancos',/banco|nubank|ita[uú]|bradesco|santander|caixa\b|inter\b|pix|paypal|mercado ?pago|picpay|cart[aã]o|porto seguro/i],
 ['E-mails',/e-?mail|gmail|outlook|hotmail|yahoo|icloud/i],
 ['Redes sociais',/instagram|facebook|tiktok|youtube|twitter|linkedin|whats|telegram/i],
-['Governo',/gov\.br|gov\b|cpf|receita|inss|detran|serasa/i],
-['Redes e equipamentos',/wi-?fi|roteador|router|modem|c[aâ]mera|dvr|processadora|novastar|notebook|computador|servidor/i],
-['Trabalho',/evento|naza|resolume|companion|deepgram|github|netlify|canva|adobe|drive/i],
+['Governo',/gov\.br|gov\b|cpf|receita|inss|detran|serasa|cagece|enel|inscri/i],
+['Redes e equipamentos',/wi-?fi|roteador|router|modem|c[aâ]mera|dvr|processadora|novastar|notebook|computador|servidor|rustdesk|bitfocus|companion|livelo|windows|debian/i],
+['Trabalho',/evento|naza|resolume|companion|deepgram|github|netlify|canva|adobe|drive|deepseek|capcut|onpix/i],
 ['Lojas',/netflix|spotify|amazon|prime|disney|shopee|mercado ?livre|ifood|uber/i]];
 const setorDe=t=>(SETORES.find(x=>x[1].test(t))||['Outros'])[0];
 
+/* ==================== PARSER TOLERANTE ==================== */
+const RE_EMAIL=/[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
+const RE_CPF=/\b\d{3}\.?\d{3}\.?\d{3}-?\d{2}\b/;
+const RE_CEP=/\b\d{5}-?\d{3}\b/;
+const RE_TEL=/\b\(?\d{2}\)?\s?\d{4,5}-?\d{4}\b/;
+const RE_END=/\b(rua|r\.|avenida|av\.|cep|bairro|n[uú]mero|rua:|rua\s)/i;
+
+// Palpite de senha: tem @, !, #, *, ou mistura letra+número sem espaço
+function pareceSenha(t){
+  if(!t||t.length<4)return false;
+  if(RE_EMAIL.test(t))return false;          // email é usuário, não senha
+  if(RE_CPF.test(t))return false;
+  if(RE_CEP.test(t))return false;
+  if(RE_TEL.test(t)&&!/[a-z@!#*]/i.test(t))return false;
+  if(RE_END.test(t))return false;
+  if(/\s/.test(t.trim()))return false;      // senha normalmente não tem espaço
+  if(/[@!#$%&*]/.test(t))return true;       // símbolo forte = senha
+  if(/[a-z]/i.test(t)&&/\d/.test(t))return true; // letra+número
+  if(t.length>=8)return true;
+  return false;
+}
+
 function interpretar(texto){
- const achados=[],falhas=[];let setor='',bloco=null;
- const fim=()=>{if(bloco){bloco.s?achados.push(bloco):falhas.push(bloco.n)}bloco=null};
- texto.split(/\r?\n/).forEach((bruta,i)=>{
-  const l=bruta.trim();if(!l){fim();return}
-  let m=l.match(/^\[(.+)\]$/);if(m){fim();setor=m[1];return}
-  m=l.match(/^(usu[aá]rio|user|login|e-?mail|senha|password)\s*[:=]\s*(.*)$/i);
-  if(m){if(!bloco)return falhas.push('linha '+(i+1));bloco[/senha|pass/i.test(m[1])?'s':'u']=m[2];return}
-  const sep=[/\t/,/\s*;\s*/,/\s*\|\s*/,/\s+[-–—]\s+/].find(r=>r.test(l));
-  if(sep){fim();const p=l.split(sep),usa=l.match(new RegExp(sep.source,'g'));
-   if(p.length===2)achados.push({n:p[0],u:'',s:p[1],g:setor||setorDe(p[0]),i:1});
-   else{let resto=p[2];for(let k=3;k<p.length;k++)resto+=usa[k-1]+p[k];achados.push({n:p[0],u:p[1],s:resto,g:setor||setorDe(p[0]),i:1})}}
-  else{fim();bloco={n:l.replace(/:$/,''),u:'',s:'',g:setor,i:1}}
- });fim();
- achados.forEach(x=>{if(!x.g)x.g=setorDe(x.n);if(!x.i)x.i=1});
- return{achados,falhas}}
+  const achados=[],falhas=[];
+  let setor='',bloco=null;
+  const fim=()=>{
+    if(bloco){
+      if(bloco.s)achados.push(bloco);
+      else if(bloco.n)falhas.push(bloco.n);
+    }
+    bloco=null;
+  };
+
+  texto.split(/\r?\n/).forEach((bruta,idx)=>{
+    const l=bruta.trim();
+    if(!l){fim();return}
+
+    // [Categoria]
+    let m=l.match(/^\[(.+)\]$/);
+    if(m){fim();setor=m[1];return}
+
+    // usuário: / senha: / user: / password:
+    m=l.match(/^(usu[aá]rio|user|login|e-?mail|senha|password)\s*[:=]\s*(.*)$/i);
+    if(m){
+      if(!bloco)bloco={n:'',u:'',s:'',g:setor,i:1};
+      const chave=/senha|pass/i.test(m[1])?'s':'u';
+      if(chave==='s'&&m[2])bloco.s=m[2].trim();
+      else if(chave==='u'&&m[2])bloco.u=m[2].trim();
+      return;
+    }
+
+    // Linha com separador explícito (tab, ;, |, " - ")
+    const sep=[/\t/,/\s*;\s*/,/\s*\|\s*/,/\s+[-–—]\s+/].find(r=>r.test(l));
+    if(sep){
+      fim();
+      const p=l.split(sep).map(x=>x.trim()).filter(Boolean);
+      if(p.length>=2){
+        const nome=p[0];
+        // procura email e senha entre os campos restantes
+        let u='',s='';
+        for(let k=1;k<p.length;k++){
+          if(RE_EMAIL.test(p[k])&&!u)u=p[k];
+          else if(pareceSenha(p[k])&&!s)s=p[k];
+          else if(!u)u=p[k];
+          else if(!s)s=p[k];
+        }
+        achados.push({n:nome,u,s,g:setor||setorDe(nome),i:1});
+      }
+      return;
+    }
+
+    // Linha com vírgula: pode ter várias informações
+    if(/,/.test(l)){
+      fim();
+      const partes=l.split(',').map(x=>x.trim()).filter(Boolean);
+      let nome=partes[0];
+      let u='',s='';
+      for(let k=1;k<partes.length;k++){
+        const p=partes[k];
+        if(RE_EMAIL.test(p)&&!u){u=p;continue}
+        if(RE_CPF.test(p)||RE_CEP.test(p)||RE_END.test(p))continue; // ignora
+        if(pareceSenha(p)&&!s){s=p;continue}
+        if(!u&&!s&&!RE_CPF.test(p)){u=p;continue}
+        if(!s&&pareceSenha(p)){s=p;continue}
+      }
+      // se não achou senha, tenta a última parte
+      if(!s&&partes.length>=2)s=partes[partes.length-1];
+      if(nome&&s)achados.push({n:nome,u,s,g:setor||setorDe(nome),i:1});
+      else if(nome)falhas.push(nome);
+      return;
+    }
+
+    // Linha solta: acumula no bloco até achar senha
+    if(!bloco)bloco={n:l.replace(/:$/,''),u:'',s:'',g:setor,i:1};
+    else if(pareceSenha(l)&&!bloco.s)bloco.s=l;
+    else if(RE_EMAIL.test(l)&&!bloco.u)bloco.u=l;
+    else{
+      // linha extra: se já tem senha, fecha e começa novo
+      if(bloco.s)fim();
+      if(!bloco)bloco={n:l.replace(/:$/,''),u:'',s:'',g:setor,i:1};
+    }
+  });
+  fim();
+
+  achados.forEach(x=>{if(!x.g)x.g=setorDe(x.n);if(!x.i)x.i=1});
+  return{achados,falhas};
+}
 
 $('txt').onchange=async e=>{
  const f=e.target.files[0];if(!f)return;
  const {achados,falhas}=interpretar(await f.text());e.target.value='';
  let n=0;for(const a of achados)if(!itens.some(x=>x.n===a.n&&x.u===a.u&&x.s===a.s)){itens.push(a);n++}
  gravar();mostrar();
- aviso(`${n} senhas importadas.`+(falhas.length?`\nNão entendi: ${falhas.join(', ')}.`:'\nApague o .txt depois.'))};
+ aviso(`${n} senhas importadas.`+(falhas.length?`\nNão entendi ${falhas.length} linha(s): ${falhas.slice(0,5).join(', ')}${falhas.length>5?'...':''}`:'\nApague o .txt depois.'))};
 
 function botao(t,f){const b=document.createElement('button');b.textContent=t;b.onclick=()=>f(b);return b}
 
